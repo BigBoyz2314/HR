@@ -6,7 +6,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
     header("location: login.php");
     exit;
 }
-if ($_SESSION['role'] != '1') {
+if ($_SESSION['role'] != '1' || strtolower(trim($_SESSION['name'] ?? '')) !== 'admin_panda') {
     header("location: index.php");
     exit;
 }

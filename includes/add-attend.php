@@ -1,5 +1,10 @@
 <?php
     require_once('config.php');
+    init_hr_session();
+
+    if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true || strtolower(trim($_SESSION['name'] ?? '')) !== 'admin_panda') {
+        die('Access denied: Only admin_panda is authorized to add manual attendance.');
+    }
 ?>
 
 <?php

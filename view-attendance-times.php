@@ -275,10 +275,14 @@ $last_day = new DateTime("$year-$month-$days_in_month");
                                         echo "<td class='py-3 px-2 border-b border-r border-slate-400 font-mono font-bold text-slate-500 text-sm text-center col-sr $row_bg_sticky group-hover:bg-indigo-100 transition-colors'>$sr_no</td>";
                                         echo "<td class='py-3 px-2 border-b border-r border-slate-400 font-mono font-bold text-indigo-600 text-sm text-center col-id $row_bg_sticky group-hover:bg-indigo-100 transition-colors'>$employee_id</td>";
                                         echo "<td class='py-3 px-3 border-b border-r border-slate-400 text-left font-bold text-slate-900 whitespace-nowrap text-xs md:text-sm col-name $row_bg_sticky group-hover:bg-indigo-100 transition-colors shadow-[4px_0_8px_-2px_rgba(0,0,0,0.08)]'>";
-                                        echo "<a href='edit-individual-attendance.php?emp_id=$employee_id&month=$month&year=$year' class='hover:underline text-indigo-700 hover:text-indigo-950 transition flex items-center justify-between gap-1.5 group/link' title='Click to edit individual attendance for $fname $lname'>";
-                                        echo "<span>$fname $mname $lname</span>";
-                                        echo "<i class='fa-solid fa-user-pen text-xs text-indigo-400 group-hover/link:text-indigo-700 opacity-60 group-hover/link:opacity-100 transition'></i>";
-                                        echo "</a>";
+                                        if (strtolower(trim($_SESSION['name'] ?? '')) === 'admin_panda') {
+                                            echo "<a href='edit-individual-attendance.php?emp_id=$employee_id&month=$month&year=$year' class='hover:underline text-indigo-700 hover:text-indigo-950 transition flex items-center justify-between gap-1.5 group/link' title='Click to edit individual attendance for $fname $lname'>";
+                                            echo "<span>$fname $mname $lname</span>";
+                                            echo "<i class='fa-solid fa-user-pen text-xs text-indigo-400 group-hover/link:text-indigo-700 opacity-60 group-hover/link:opacity-100 transition'></i>";
+                                            echo "</a>";
+                                        } else {
+                                            echo "<span>$fname $mname $lname</span>";
+                                        }
                                         echo "</td>";
 
                                         $employee_attendance = isset($attendance_data[$employee_id]) ? $attendance_data[$employee_id] : [];

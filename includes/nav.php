@@ -52,7 +52,9 @@
             <div class="absolute left-0 mt-2 w-48 bg-gray-700 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-10">
               <?php
               if ($_SESSION['role'] == '1') {
-                echo '<a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600" href="add-attendance.php">Add Attendance</a>';
+                if (strtolower(trim($_SESSION['name'] ?? '')) === 'admin_panda') {
+                  echo '<a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600" href="add-attendance.php">Add Attendance</a>';
+                }
                 echo '<a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600" href="gazette.php">Add Gazette Holiday</a>';
               }
               ?>

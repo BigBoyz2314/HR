@@ -1,5 +1,11 @@
 <?php
     require_once('config.php');
+    init_hr_session();
+
+    if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true || strtolower(trim($_SESSION['name'] ?? '')) !== 'admin_panda') {
+        die('Access denied: Only admin_panda is authorized to add manual attendance.');
+    }
+
     date_default_timezone_set('Asia/Karachi');
     $current_time = date('Y-m-d H:i:s');
 ?>
@@ -39,34 +45,11 @@
         $d++;
         
     }
-    echo $timeIn;
 
     $stmt = "SELECT sNo FROM employees WHERE employeeID = '$eid'";
     $result = $conn->query($stmt);
     $row = $result->fetch_assoc();
     $sNo = $row['sNo'];
-    // if (in_array($day - 1, $fs)) {
-    //     $dayfs = $day - 1;
-
-    //     $stmt ="SELECT * FROM `attendance1` WHERE `employeeID`  = '$eid' AND `month` = '$month' AND `year` = '$year' AND `day` = $day - 1";
-
-    //     $result = $conn->query($stmt);
-    //     if ($result->num_rows == 0) {
-    //         $sql0 ="INSERT INTO `attendance1` VALUES ('', '$eid', '', '$dayfs', '$month', '$year', '$date', '$timeIn', '$timeOut', current_timestamp(), current_timestamp(), '')";
-    //         mysqli_query($conn, $sql0);
-    //     }
-    // }
-    // elseif (in_array($day + 1, $fs)) {
-    //     $dayfs = $day + 1;
-
-    //     $stmt1 ="SELECT * FROM `attendance1` WHERE `employeeID`  = '$eid' AND `month` = '$month' AND `year` = '$year' AND `day` = $day + 1";
-
-    //     $result1 = $conn->query($stmt1);
-    //     if ($result1->num_rows == 0) {
-    //         $sql ="INSERT INTO `attendance`1 VALUES ('', '$eid', '', '$dayfs', '$month', '$year', '$date', '$timeIn', '$timeOut', current_timestamp(), current_timestamp(), '')";
-    //         mysqli_query($conn, $sql);
-    //     }
-    // }
     
     $sql1 ="INSERT INTO `attendance1` VALUES ('', '$sNo', 'OUR COMPANY', '$date', '$day', '$month', '$year', '$timeIn', '$timeOut', '$current_time', '$current_time', 'system')";
     
