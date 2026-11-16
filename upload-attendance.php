@@ -103,6 +103,16 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true || $_SESSION
                                 <span class="inline-block mt-3 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-lg shadow-2xl">Browse File</span>
                             </div>
 
+                            <!-- Date Format Option -->
+                            <div>
+                                <label for="date_format" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">CSV Date Format</label>
+                                <select name="date_format" id="date_format" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="auto" selected>Auto-detect (DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD)</option>
+                                    <option value="dmy">DD/MM/YYYY (e.g. 14/11/2026)</option>
+                                    <option value="mdy">MM/DD/YYYY (e.g. 11/14/2026)</option>
+                                </select>
+                            </div>
+
                             <button type="submit" name="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition transform active:scale-[0.99] flex items-center justify-center space-x-2">
                                 <i class="fa-solid fa-file-import"></i>
                                 <span>Upload & Process Machine CSV</span>
@@ -131,7 +141,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true || $_SESSION
                         <ul class="text-xs text-slate-500 space-y-2 pt-2">
                             <li class="flex items-start">
                                 <i class="fa-solid fa-check text-emerald-500 mt-0.5 mr-2 shrink-0"></i>
-                                <span>Dates formatted as <strong>DD/MM/YYYY</strong> are automatically parsed.</span>
+                                <span>Dates formatted as <strong>DD/MM/YYYY</strong>, <strong>MM/DD/YYYY</strong>, or <strong>YYYY-MM-DD</strong> are automatically detected and parsed.</span>
                             </li>
                             <li class="flex items-start">
                                 <i class="fa-solid fa-check text-emerald-500 mt-0.5 mr-2 shrink-0"></i>

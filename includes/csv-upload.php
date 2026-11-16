@@ -53,6 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
         $empIdx = -1;
         $deptIdx = -1;
         $dateIdx = -1;
+        $weekdayIdx = -1;
         $timeInIdx = -1;
         $timeOutIdx = -1;
 
@@ -65,6 +66,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
             }
             if ($dateIdx === -1 && (strpos($colName, 'date') !== false || $colName === 'dt')) {
                 $dateIdx = $idx;
+            }
+            if ($weekdayIdx === -1 && (strpos($colName, 'weekday') !== false || $colName === 'day')) {
+                $weekdayIdx = $idx;
             }
             if ($timeInIdx === -1 && (strpos($colName, 'first punch') !== false || strpos($colName, 'first punc') !== false || strpos($colName, 'time in') !== false || strpos($colName, 'check in') !== false || $colName === 'in')) {
                 $timeInIdx = $idx;
@@ -81,12 +85,78 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
         if ($timeInIdx === -1) $timeInIdx = 5;
         if ($timeOutIdx === -1) $timeOutIdx = 6;
 
+        // Read all rows first so we can reliably auto-detect DD/MM vs MM/DD across the whole file
+        $rows = [];
+        while (($row = fgetcsv($file)) !== FALSE) {
+            if (count($row) < 2) continue; // Skip empty lines
+            $rows[] = $row;
+        }
+        fclose($file);
+
+        $dateFormatPref = isset($_POST['date_format']) ? strtolower(trim($_POST['date_format'])) : 'auto';
+        $preferMdy = false;
+
+        if ($dateFormatPref === 'mdy') {
+            $preferMdy = true;
+        } elseif ($dateFormatPref === 'dmy') {
+            $preferMdy = false;
+        } else {
+            // Auto-detect DMY vs MDY using unambiguous dates (>12) and Weekday column if available
+            $forceDmy = 0;
+            $forceMdy = 0;
+            $dmyWeekdayMatches = 0;
+            $mdyWeekdayMatches = 0;
+
+            foreach ($rows as $row) {
+                $rawDate = isset($row[$dateIdx]) ? trim($row[$dateIdx]) : '';
+                if ($rawDate === '') continue;
+                $cleanDate = trim(preg_replace('/\s+.*$/', '', $rawDate));
+
+                if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})$/', $cleanDate, $m)) {
+                    $p1 = intval($m[1]);
+                    $p2 = intval($m[2]);
+                    $y = intval($m[3]);
+                    if (strlen($m[3]) === 2) {
+                        $y = ($y >= 70) ? (1900 + $y) : (2000 + $y);
+                    }
+
+                    if ($p1 > 12 && $p2 >= 1 && $p2 <= 12) {
+                        $forceDmy++;
+                    } elseif ($p2 > 12 && $p1 >= 1 && $p1 <= 12) {
+                        $forceMdy++;
+                    } elseif ($weekdayIdx !== -1 && isset($row[$weekdayIdx])) {
+                        $wk = strtolower(trim($row[$weekdayIdx]));
+                        if ($wk !== '') {
+                            if (checkdate($p2, $p1, $y)) {
+                                $tsDmy = mktime(0, 0, 0, $p2, $p1, $y);
+                                if ($tsDmy && (strtolower(date('l', $tsDmy)) === $wk || strtolower(date('D', $tsDmy)) === $wk)) {
+                                    $dmyWeekdayMatches++;
+                                }
+                            }
+                            if (checkdate($p1, $p2, $y)) {
+                                $tsMdy = mktime(0, 0, 0, $p1, $p2, $y);
+                                if ($tsMdy && (strtolower(date('l', $tsMdy)) === $wk || strtolower(date('D', $tsMdy)) === $wk)) {
+                                    $mdyWeekdayMatches++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if ($forceMdy > 0 && $forceDmy === 0) {
+                $preferMdy = true;
+            } elseif ($forceDmy > 0 && $forceMdy === 0) {
+                $preferMdy = false;
+            } elseif ($mdyWeekdayMatches > $dmyWeekdayMatches) {
+                $preferMdy = true;
+            }
+        }
+
         $insertedCount = 0;
         $updatedCount = 0;
 
-        while (($row = fgetcsv($file)) !== FALSE) {
-            if (count($row) < 2) continue; // Skip empty lines
-
+        foreach ($rows as $row) {
             $rawEmp = isset($row[$empIdx]) ? trim($row[$empIdx]) : '';
             $rawDept = isset($row[$deptIdx]) ? trim($row[$deptIdx]) : 'General';
             $rawDate = isset($row[$dateIdx]) ? trim($row[$dateIdx]) : '';
@@ -97,21 +167,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
                 continue;
             }
 
-            // Parse Date format (Support DD/MM/YYYY, DD-MM-YYYY, DD/MM/YY, DD-MM-YY, YYYY-MM-DD, etc.)
+            // Parse Date format (Support DD/MM/YYYY, MM/DD/YYYY, DD-MM-YY, MM-DD-YY, YYYY-MM-DD, etc.)
             $parsedDate = null;
             $cleanDate = trim(preg_replace('/\s+.*$/', '', $rawDate));
 
-            // 1. DD-MM-YYYY or DD/MM/YYYY (4-digit year) e.g. 06/07/2026 or 06-07-2026
-            if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/', $cleanDate, $m)) {
-                $day = intval($m[1]);
-                $month = intval($m[2]);
-                $year = intval($m[3]);
-                if (checkdate($month, $day, $year)) {
-                    $parsedDate = sprintf('%04d-%02d-%02d', $year, $month, $day);
-                }
-            }
-            // 2. YYYY-MM-DD or YYYY/MM/DD (4-digit year first) e.g. 2026-07-16
-            elseif (preg_match('/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/', $cleanDate, $m)) {
+            // 1. YYYY-MM-DD or YYYY/MM/DD (4-digit year first) e.g. 2026-07-16
+            if (preg_match('/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/', $cleanDate, $m)) {
                 $year = intval($m[1]);
                 $month = intval($m[2]);
                 $day = intval($m[3]);
@@ -119,14 +180,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
                     $parsedDate = sprintf('%04d-%02d-%02d', $year, $month, $day);
                 }
             }
-            // 3. DD-MM-YY or DD/MM/YY (2-digit year) e.g. 16-07-26 or 06/07/26
-            elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/', $cleanDate, $m)) {
-                $day = intval($m[1]);
-                $month = intval($m[2]);
-                $yy = intval($m[3]);
-                $year = ($yy >= 70) ? (1900 + $yy) : (2000 + $yy);
-                if (checkdate($month, $day, $year)) {
-                    $parsedDate = sprintf('%04d-%02d-%02d', $year, $month, $day);
+            // 2. Numeric D/M/Y or M/D/Y (2 or 4-digit year)
+            elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})$/', $cleanDate, $m)) {
+                $p1 = intval($m[1]);
+                $p2 = intval($m[2]);
+                $year = intval($m[3]);
+                if (strlen($m[3]) === 2) {
+                    $year = ($year >= 70) ? (1900 + $year) : (2000 + $year);
+                }
+
+                if ($preferMdy) {
+                    if (checkdate($p1, $p2, $year)) {
+                        $parsedDate = sprintf('%04d-%02d-%02d', $year, $p1, $p2);
+                    } elseif (checkdate($p2, $p1, $year)) {
+                        $parsedDate = sprintf('%04d-%02d-%02d', $year, $p2, $p1);
+                    }
+                } else {
+                    if (checkdate($p2, $p1, $year)) {
+                        $parsedDate = sprintf('%04d-%02d-%02d', $year, $p2, $p1);
+                    } elseif (checkdate($p1, $p2, $year)) {
+                        $parsedDate = sprintf('%04d-%02d-%02d', $year, $p1, $p2);
+                    }
                 }
             }
 
@@ -192,8 +266,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["fileToUpload"])) {
                 }
             }
         }
-
-        fclose($file);
 
         $msg = "Attendance Import Complete! Successfully processed $insertedCount new record(s) and updated $updatedCount existing record(s).";
         header("Location: ../upload-attendance.php?status=success&msg=" . urlencode($msg));
