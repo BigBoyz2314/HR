@@ -9,7 +9,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-$stmt = "SELECT l.*, e.fname, e.mname, e.lname, e.department, e.employee_code 
+$stmt = "SELECT l.*, e.sNo, e.fname, e.mname, e.lname, e.designation, e.employee_code, e.basic_salary, e.allowance 
          FROM employee_ledger l 
          LEFT JOIN employees e ON l.employeeID = e.employeeID 
          WHERE l.id = '$id'";
@@ -30,18 +30,33 @@ if (strpos($typeLower, 'adjustment') !== false || strpos($typeLower, 'reduction'
 }
 
 $empName = trim($row['fname'] . ' ' . $row['mname'] . ' ' . $row['lname']);
-$empCode = !empty($row['employee_code']) ? $row['employee_code'] : sprintf('%04d', $row['employeeID']);
-$monthName = ($row['month'] > 0) ? date('F', mktime(0,0,0,$row['month'],1)) . ' ' . $row['year'] : '-';
+$empCode = !empty($row['sNo']) ? $row['sNo'] : (!empty($row['employee_code']) ? $row['employee_code'] : sprintf('%04d', $row['employeeID']));
+$designation = !empty($row['designation']) ? $row['designation'] : '-';
+$voucherNo = 'VCH-' . sprintf('%05d', $row['id']);
+$amountPaid = $row['debit'] > 0 ? floatval($row['debit']) : floatval($row['credit']);
+
+// Fetch current month's salary (use voucher's month/year if set, else current calendar month/year)
+$salMonth = intval($row['month']) > 0 ? intval($row['month']) : intval(date('m'));
+$salYear = intval($row['year']) > 0 ? intval($row['year']) : intval(date('Y'));
+$monthLabel = date('M Y', mktime(0, 0, 0, $salMonth, 1, $salYear));
+
+$currentMonthSalary = floatval($row['basic_salary'] ?? 0) + floatval($row['allowance'] ?? 0);
+$salRes = $conn->query("SELECT payable FROM salary1 WHERE employeeID = '" . intval($row['employeeID']) . "' AND month = '$salMonth' AND year = '$salYear' LIMIT 1");
+if ($salRes && $salRes->num_rows > 0) {
+    $salRow = $salRes->fetch_assoc();
+    $currentMonthSalary = floatval($salRow['payable']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voucher #VCH-<?php echo sprintf('%05d', $row['id']); ?> - Footprint HR</title>
+    <title>Voucher #<?php echo $voucherNo; ?> - Panda HR</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <link rel="stylesheet" href="css/styles.css">
     <style>
         @page {
@@ -120,68 +135,35 @@ $monthName = ($row['month'] > 0) ? date('F', mktime(0,0,0,$row['month'],1)) . ' 
         
         <!-- Header -->
         <div class="text-center border-b-2 border-dashed border-black pb-3">
-            <div class="flex items-center justify-center space-x-2 mb-1">
-                <img src="images/Footprint+Logo.png" alt="Footprint HR" class="h-20 max-h-20 w-auto object-contain">
-                <span class="text-base font-black tracking-wider text-black px-2 py-0.5 rounded-lg border-2 border-black uppercase">HR</span>
+            <div class="flex items-center justify-center mb-1.5">
+                <img src="images/panda%20logo.png" alt="Panda Logo" class="h-20 max-h-20 w-auto object-contain">
             </div>
-            <p class="text-sm font-black text-black uppercase tracking-widest font-sans mt-0.5">Payment Voucher</p>
-            <div class="mt-2 text-sm font-black text-black">
-                Voucher #: <span class="font-mono">VCH-<?php echo sprintf('%05d', $row['id']); ?></span>
-            </div>
-            <p class="text-sm text-black font-bold mt-0.5"><?php echo date('d-M-Y h:i A', strtotime($row['trans_date'])); ?></p>
+            <p class="text-sm font-black text-black uppercase tracking-widest font-sans">Payment Voucher</p>
+            <p class="text-xs text-black font-bold mt-0.5"><?php echo date('d-M-Y h:i A', strtotime($row['trans_date'])); ?></p>
         </div>
 
-        <!-- Employee Info -->
-        <div class="space-y-1.5 text-sm border-b-2 border-dashed border-black pb-3 font-bold text-black">
-            <div class="flex justify-between">
-                <span class="text-black">Employee ID:</span>
-                <span class="font-black text-black">#<?php echo htmlspecialchars($empCode); ?></span>
+        <!-- Employee & Salary Details -->
+        <div class="space-y-2 text-sm border-b-2 border-dashed border-black pb-3 font-bold text-black">
+            <div class="flex justify-between gap-2">
+                <span class="text-black shrink-0">Emp ID:</span>
+                <span class="font-black text-black text-right">#<?php echo htmlspecialchars($empCode); ?></span>
             </div>
-            <div class="flex justify-between">
-                <span class="text-black">Name:</span>
-                <span class="font-black text-black"><?php echo htmlspecialchars($empName); ?></span>
+            <div class="flex justify-between gap-2">
+                <span class="text-black shrink-0">Name:</span>
+                <span class="font-black text-black text-right"><?php echo htmlspecialchars($empName); ?></span>
             </div>
-            <div class="flex justify-between">
-                <span class="text-black">Dept:</span>
-                <span class="font-black text-black"><?php echo htmlspecialchars($row['department'] ?: 'General'); ?></span>
+            <div class="flex justify-between gap-2">
+                <span class="text-black shrink-0">Designation:</span>
+                <span class="font-black text-black text-right"><?php echo htmlspecialchars($designation); ?></span>
             </div>
-            <div class="flex justify-between">
-                <span class="text-black">Period:</span>
-                <span class="font-black text-black"><?php echo $monthName; ?></span>
+            <div class="flex justify-between gap-2 pt-1.5 border-t border-dashed border-black">
+                <span class="text-black shrink-0">Salary (<?php echo htmlspecialchars($monthLabel); ?>):</span>
+                <span class="font-black text-black text-right">PKR <?php echo number_format(round($currentMonthSalary)); ?></span>
             </div>
-        </div>
-
-        <!-- Payment Details -->
-        <div class="space-y-2 border-b-2 border-dashed border-black pb-3 text-black">
-            <div class="flex justify-between items-center text-sm">
-                <span class="text-black">Type:</span>
-                <span class="font-black uppercase text-sm bg-white px-2 py-0.5 rounded border border-black"><?php echo htmlspecialchars($row['type']); ?></span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-                <span class="text-black">Mode:</span>
-                <span class="font-black text-black"><?php echo htmlspecialchars($row['payment_method'] ?: 'Cash'); ?></span>
-            </div>
-            <?php if (!empty($row['description'])): ?>
-                <div class="text-sm text-black font-bold italic bg-white p-1.5 rounded border border-black">
-                    Note: <?php echo htmlspecialchars($row['description']); ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="pt-2 flex justify-between items-center text-base font-black border-t-2 border-black text-black">
+            <div class="pt-1.5 flex justify-between items-center text-base font-black border-t-2 border-black text-black">
                 <span>Amount Paid:</span>
-                <span class="text-black">PKR <?php echo number_format(round($row['debit'] > 0 ? $row['debit'] : $row['credit'])); ?></span>
+                <span class="text-black">PKR <?php echo number_format(round($amountPaid)); ?></span>
             </div>
-        </div>
-
-        <!-- Balance Info -->
-        <div class="text-sm space-y-1 text-black">
-            <div class="flex justify-between font-black text-black">
-                <span>Ledger Balance:</span>
-                <span>PKR <?php echo number_format(round($row['balance'])); ?></span>
-            </div>
-            <p class="text-[10px] text-black text-center font-bold italic mt-1">
-                <?php echo $row['balance'] < 0 ? '* Advance Balance Overpaid' : ($row['balance'] > 0 ? '* Pending Payable Balance' : '* Fully Settled'); ?>
-            </p>
         </div>
 
         <!-- Signatures -->
@@ -194,11 +176,28 @@ $monthName = ($row['month'] > 0) ? date('F', mktime(0,0,0,$row['month'],1)) . ' 
             </div>
         </div>
 
-        <!-- Footer -->
-        <div class="text-center text-[9px] text-black font-bold pt-3 border-t border-black">
-            Thank you! Powered by Footprint HR System
+        <!-- Barcode Footer -->
+        <div class="pt-2 border-t-2 border-dashed border-black flex flex-col items-center justify-center">
+            <svg id="voucher-barcode" class="max-w-full"></svg>
         </div>
     </div>
+
+    <script>
+        (function() {
+            if (typeof JsBarcode !== 'undefined') {
+                JsBarcode("#voucher-barcode", <?php echo json_encode($voucherNo); ?>, {
+                    format: "CODE128",
+                    lineColor: "#000000",
+                    width: 1.6,
+                    height: 38,
+                    margin: 4,
+                    displayValue: true,
+                    fontSize: 12,
+                    fontOptions: "bold"
+                });
+            }
+        })();
+    </script>
 
 </body>
 </html>

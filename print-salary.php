@@ -280,11 +280,8 @@ if ($result && $result->num_rows > 0) {
                     <th style="text-align: right;">Gross Salary</th>
                     <th style="text-align: center;">Days</th>
                     <th style="text-align: right;">Salary for Month</th>
-                    <th style="text-align: right;">Arrears</th>
                     <th style="text-align: right;">Overtime</th>
-                    <th style="text-align: right;">Allowance + Adv.</th>
                     <th style="text-align: right;">Less Loans</th>
-                    <th style="text-align: right;">Less Advance</th>
                     <th style="text-align: right;">Salary Payable</th>
                     <th style="text-align: right;">Paid</th>
                     <th style="text-align: right;">Remaining</th>
@@ -301,11 +298,8 @@ if ($result && $result->num_rows > 0) {
                             <td style="text-align: right; font-family: monospace; font-weight: bold;"><?php echo number_format($r['gross']); ?></td>
                             <td style="text-align: center; font-weight: bold;"><?php echo $r['days']; ?></td>
                             <td style="text-align: right; font-family: monospace;"><?php echo number_format($r['earned']); ?></td>
-                            <td style="text-align: right; font-family: monospace;"><?php echo $r['arrears'] > 0 ? number_format($r['arrears']) : '-'; ?></td>
                             <td style="text-align: right; font-family: monospace; font-weight: bold;"><?php echo $r['ot'] > 0 ? number_format($r['ot']) : '-'; ?></td>
-                            <td style="text-align: right; font-family: monospace; font-weight: bold;"><?php echo $r['allow'] > 0 ? number_format($r['allow']) : '-'; ?></td>
                             <td style="text-align: right; font-family: monospace; color: #b91c1c;"><?php echo $r['loans'] > 0 ? '-' . number_format($r['loans']) : '-'; ?></td>
-                            <td style="text-align: right; font-family: monospace; color: #b91c1c;"><?php echo $r['advance'] > 0 ? '-' . number_format($r['advance']) : '-'; ?></td>
                             <td style="text-align: right; font-family: monospace; font-weight: 900;"><?php echo number_format($r['payable']); ?></td>
                             <td style="text-align: right; font-family: monospace; font-weight: bold; color: #047857;"><?php echo number_format($r['paid']); ?></td>
                             <td style="text-align: right; font-family: monospace; font-weight: bold; <?php echo $r['remaining'] > 0 ? 'color: #b91c1c;' : ''; ?>">
@@ -319,7 +313,7 @@ if ($result && $result->num_rows > 0) {
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="15" style="text-align: center; padding: 25px; color: #64748b; font-weight: bold;">
+                        <td colspan="12" style="text-align: center; padding: 25px; color: #64748b; font-weight: bold;">
                             No salary records found for <?php echo $month_name . ' ' . $year; ?>.
                         </td>
                     </tr>
@@ -332,11 +326,8 @@ if ($result && $result->num_rows > 0) {
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totGross); ?></td>
                         <td style="text-align: center;">-</td>
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totEarned); ?></td>
-                        <td style="text-align: right; font-family: monospace;"><?php echo number_format($totArrears); ?></td>
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totOt); ?></td>
-                        <td style="text-align: right; font-family: monospace;"><?php echo number_format($totAllow); ?></td>
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totLoans); ?></td>
-                        <td style="text-align: right; font-family: monospace;"><?php echo number_format($totAdv); ?></td>
                         <td style="text-align: right; font-family: monospace; font-weight: 900;"><?php echo number_format($totPayable); ?></td>
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totPaid); ?></td>
                         <td style="text-align: right; font-family: monospace;"><?php echo number_format($totRem); ?></td>

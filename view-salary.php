@@ -297,11 +297,8 @@ $month_name = date('F', mktime(0, 0, 0, $month, 10));
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Gross Salary</th>
                                 <th class="py-3.5 px-3 text-center sticky top-0 z-30 bg-slate-900">Attendance Days</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Salary for Month</th>
-                                <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Arrears</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Overtime</th>
-                                <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Allowance + Advance</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Less Loans</th>
-                                <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Less Advance</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Salary Payable</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Paid</th>
                                 <th class="py-3.5 px-3 text-right sticky top-0 z-30 bg-slate-900">Remaining</th>
@@ -374,11 +371,8 @@ $month_name = date('F', mktime(0, 0, 0, $month, 10));
                                         <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap"><?php echo number_format($grossSalary); ?></td>
                                         <td class="py-3 px-3 text-center font-bold text-slate-800 whitespace-nowrap"><?php echo $payDays; ?></td>
                                         <td class="py-3 px-3 text-right font-mono text-slate-700 whitespace-nowrap"><?php echo number_format($earnedBasic); ?></td>
-                                        <td class="py-3 px-3 text-right font-mono text-slate-600 whitespace-nowrap"><?php echo $arrears > 0 ? number_format($arrears) : '-'; ?></td>
                                         <td class="py-3 px-3 text-right font-mono text-amber-700 font-bold whitespace-nowrap"><?php echo $totalOt > 0 ? number_format($totalOt) : '-'; ?></td>
-                                        <td class="py-3 px-3 text-right font-mono text-emerald-600 font-bold whitespace-nowrap"><?php echo $allowanceAdv > 0 ? number_format($allowanceAdv) : '-'; ?></td>
                                         <td class="py-3 px-3 text-right font-mono text-rose-600 whitespace-nowrap"><?php echo $lessLoans > 0 ? '-' . number_format($lessLoans) : '-'; ?></td>
-                                        <td class="py-3 px-3 text-right font-mono text-rose-600 whitespace-nowrap"><?php echo $lessAdvance > 0 ? '-' . number_format($lessAdvance) : '-'; ?></td>
                                         <td class="py-3 px-3 text-right font-mono font-extrabold text-slate-900 whitespace-nowrap"><?php echo number_format($payable); ?></td>
                                         <td class="py-3 px-3 text-right font-mono text-emerald-700 font-bold whitespace-nowrap"><?php echo number_format($paid); ?></td>
                                         <td class="py-3 px-3 text-right font-mono font-bold whitespace-nowrap <?php echo $remaining > 0 ? 'text-rose-600' : ($remaining < 0 ? 'text-indigo-600' : 'text-slate-400'); ?>">
@@ -412,7 +406,7 @@ $month_name = date('F', mktime(0, 0, 0, $month, 10));
                                     <?php
                                 }
                             } else {
-                                echo '<tr><td colspan="15" class="py-8 text-center text-slate-400 font-medium">No salary records generated for ' . $month_name . ' ' . $year . '. Click "Re-Generate Salary" to process.</td></tr>';
+                                echo '<tr><td colspan="12" class="py-8 text-center text-slate-400 font-medium">No salary records generated for ' . $month_name . ' ' . $year . '. Click "Re-Generate Salary" to process.</td></tr>';
                             }
                             ?>
                         </tbody>
@@ -423,11 +417,8 @@ $month_name = date('F', mktime(0, 0, 0, $month, 10));
                                     <td class="py-3 px-3 text-right font-mono"><?php echo number_format($totGross); ?></td>
                                     <td class="py-3 px-3 text-center">-</td>
                                     <td class="py-3 px-3 text-right font-mono"><?php echo number_format($totEarned); ?></td>
-                                    <td class="py-3 px-3 text-right font-mono"><?php echo number_format($totArrears); ?></td>
                                     <td class="py-3 px-3 text-right font-mono text-amber-700"><?php echo number_format($totOt1); ?></td>
-                                    <td class="py-3 px-3 text-right font-mono text-emerald-700"><?php echo number_format($totAllow); ?></td>
                                     <td class="py-3 px-3 text-right font-mono text-rose-600"><?php echo number_format($totLoans); ?></td>
-                                    <td class="py-3 px-3 text-right font-mono text-rose-600"><?php echo number_format($totAdv); ?></td>
                                     <td class="py-3 px-3 text-right font-mono font-extrabold text-slate-900"><?php echo number_format($totPayable); ?></td>
                                     <td class="py-3 px-3 text-right font-mono text-emerald-700"><?php echo number_format($totPaid); ?></td>
                                     <td class="py-3 px-3 text-right font-mono text-rose-600"><?php echo number_format($totRem); ?></td>
