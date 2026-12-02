@@ -214,6 +214,10 @@ $month_name = date('F', mktime(0, 0, 0, $month, 10));
                             <span>Generate Payroll</span>
                         </button>
                     <?php endif; ?>
+                    <a href="datewise-salary.php" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition border border-indigo-200 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-calendar-days text-indigo-600"></i>
+                        <span>Datewise Sheet</span>
+                    </a>
                     <a href="print-salary.php?month=<?php echo $month; ?>&year=<?php echo $year; ?>" target="_blank" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition border border-slate-200 flex items-center space-x-1.5">
                         <i class="fa-solid fa-print text-slate-500"></i>
                         <span>Print Sheet</span>

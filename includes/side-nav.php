@@ -2,7 +2,7 @@
 $currentPage = basename($_SERVER['PHP_SELF']);
 $empActive = in_array($currentPage, ['employees.php', 'view-employees.php', 'view-emp-name.php', 'view-emp-month.php', 'view-employee-log.php', 'upload-employees.php']);
 $allowDeducActive = in_array($currentPage, ['allowance.php', 'deduction.php']);
-$payrollActive = in_array($currentPage, ['gen-salary.php', 'salary.php', 'view-salary.php', 'edit-salary.php']);
+$payrollActive = in_array($currentPage, ['gen-salary.php', 'salary.php', 'view-salary.php', 'datewise-salary.php', 'edit-salary.php']);
 $attendanceActive = in_array($currentPage, ['attendance.php', 'add-attendance.php', 'upload-attendance.php', 'gazette.php', 'view-attendance.php', 'view-attendance-times.php']);
 $reportsActive = in_array($currentPage, ['reports-salary.php', 'reports-overtime.php', 'reports-leaves.php', 'reports-payments.php']);
 ?>
@@ -188,6 +188,12 @@ $reportsActive = in_array($currentPage, ['reports-salary.php', 'reports-overtime
            x-transition:leave-end="opacity-0 -translate-y-1"
            class="pl-8 pr-1 py-1 space-y-1">
         <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo ($currentPage == 'salary.php' || $currentPage == 'view-salary.php') ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="view-salary.php">Salary Sheets</a>
+        <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'datewise-salary.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="datewise-salary.php">
+          <span class="flex items-center justify-between">
+            <span>Datewise Salary</span>
+            <span class="px-1 py-0.5 text-[8px] bg-teal-500/20 text-teal-400 rounded font-semibold">Range</span>
+          </span>
+        </a>
         <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'employee-ledger.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="employee-ledger.php">
           <span class="flex items-center justify-between">
             <span>Employee Ledgers</span>
