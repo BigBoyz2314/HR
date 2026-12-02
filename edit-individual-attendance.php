@@ -6,10 +6,6 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
     header("location: login.php");
     exit;
 }
-if (strtolower(trim($_SESSION['name'] ?? '')) !== 'admin_panda') {
-    header("location: view-attendance.php");
-    exit;
-}
 
 // Sanitize & validate inputs
 $emp_id = isset($_GET['emp_id']) ? trim($_GET['emp_id']) : '';
@@ -64,9 +60,6 @@ $msg_type = '';
 
 // Handle POST Save Requests
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
-    if (strtolower(trim($_SESSION['name'] ?? '')) !== 'admin_panda') {
-        die("<div style='padding:40px; font-family:sans-serif; text-align:center;'><h2>Access Denied</h2><p>Only admin_panda is authorized to add or edit manual attendance.</p></div>");
-    }
     $updated_count = 0;
     
     if (isset($_POST['attendance']) && is_array($_POST['attendance'])) {

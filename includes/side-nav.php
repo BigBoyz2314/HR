@@ -138,16 +138,14 @@ $reportsActive = in_array($currentPage, ['reports-salary.php', 'reports-overtime
            x-transition:leave-start="opacity-100 translate-y-0"
            x-transition:leave-end="opacity-0 -translate-y-1"
            class="pl-8 pr-1 py-1 space-y-1">
+        <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'add-attendance.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="add-attendance.php">Manual Entry</a>
+        <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'add-overtime.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="add-overtime.php">
+          <span class="flex items-center justify-between">
+            <span>Overtime Hours</span>
+            <span class="px-1 py-0.5 text-[8px] bg-amber-500/20 text-amber-400 rounded font-semibold">OT</span>
+          </span>
+        </a>
         <?php if ($_SESSION['role'] == '1'): ?>
-          <?php if (strtolower(trim($_SESSION['name'] ?? '')) === 'admin_panda'): ?>
-            <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'add-attendance.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="add-attendance.php">Manual Entry</a>
-          <?php endif; ?>
-          <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'add-overtime.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="add-overtime.php">
-            <span class="flex items-center justify-between">
-              <span>Overtime Hours</span>
-              <span class="px-1 py-0.5 text-[8px] bg-amber-500/20 text-amber-400 rounded font-semibold">OT</span>
-            </span>
-          </a>
           <a class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition <?php echo $currentPage == 'upload-attendance.php' ? 'bg-indigo-600/30 text-indigo-300 border-l-2 border-indigo-500 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'; ?>" href="upload-attendance.php">
             <span class="flex items-center justify-between">
               <span>Import Machine CSV</span>
